@@ -21,6 +21,7 @@ import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
+import com.limelight.binding.input.touch.TrackpadPinchHandler;
 import com.limelight.binding.input.virtual_controller.VirtualController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardLayoutController;
@@ -146,6 +147,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     // Only 2 touches are supported
     private final TouchContext[] touchContextMap = new TouchContext[2];
     private final TouchContext[] trackpadContextMap = new TouchContext[2];
+    private TrackpadPinchHandler trackpadPinchHandler;
     private PanZoomHandler panZoomHandler;
     private long threeFingerDownTime = 0;
     private long fourFingerDownTime = 0;
@@ -1622,6 +1624,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     protected void onPause() {
+        resetTrackpadPinch();
         if (isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
@@ -2996,7 +2999,65 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private boolean handleTouchInput(MotionEvent event, TouchContext[] inputContextMap, boolean isTouchScreen) {
+        // Only the touchscreen's natural/double-tap trackpad gets pinch zoom.
+        // Physical touchpads, gaming mode and native multi-touch keep their existing paths.
+        if (isTouchScreen && inputContextMap == touchContextMap &&
+                inputContextMap[0] instanceof TrackpadContext) {
+            if (trackpadPinchHandler == null) {
+                trackpadPinchHandler = new TrackpadPinchHandler(
+                        getResources().getDisplayMetrics().density,
+                        new TrackpadPinchHandler.Listener() {
+                            @Override
+                            public void replayTouchEvent(MotionEvent bufferedEvent) {
+                                handleTouchInput(bufferedEvent, touchContextMap, true,
+                                        bufferedEvent.getActionMasked(), bufferedEvent.getActionIndex(),
+                                        bufferedEvent.getPointerCount());
+                            }
+
+                            @Override
+                            public void cancelMouseGesture() {
+                                for (TouchContext context : touchContextMap) {
+                                    context.cancelTouch();
+                                    context.setPointerCount(0);
+                                }
+                            }
+
+                            @Override
+                            public void zoom(int wheelClicks) {
+                                sendTrackpadZoom(wheelClicks);
+                            }
+                        });
+            }
+            if (trackpadPinchHandler.onTouchEvent(event,
+                    ((TrackpadContext) inputContextMap[0]).isDragging())) {
+                return true;
+            }
+        }
         return handleTouchInput(event, inputContextMap, isTouchScreen, event.getActionMasked(), event.getActionIndex(), event.getPointerCount());
+    }
+
+    private void resetTrackpadPinch() {
+        if (trackpadPinchHandler != null) {
+            trackpadPinchHandler.cancel();
+        }
+    }
+
+    private void sendTrackpadZoom(int wheelClicks) {
+        byte modifiers = getModifierState();
+        boolean pressCtrl = (modifiers & KeyboardPacket.MODIFIER_CTRL) == 0;
+        short ctrlKey = keyboardTranslator.translate(KeyEvent.KEYCODE_CTRL_LEFT, 0, -1);
+        if (pressCtrl) {
+            conn.sendKeyboardInput(ctrlKey, KeyboardPacket.KEY_DOWN,
+                    (byte) (modifiers | KeyboardPacket.MODIFIER_CTRL), (byte) 0);
+        }
+        try {
+            conn.sendMouseScroll((byte) wheelClicks);
+        } finally {
+            // Never release a Ctrl key held by the user, and never leave ours down.
+            if (pressCtrl) {
+                conn.sendKeyboardInput(ctrlKey, KeyboardPacket.KEY_UP, modifiers, (byte) 0);
+            }
+        }
     }
 
     private boolean handleTouchInput(MotionEvent event, TouchContext[] inputContextMap, boolean isTouchScreen, int eventAction, int actionIndex, int pointerCount) {
@@ -3183,6 +3244,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void cancelStaleTouchState(MotionEvent event, View view) {
+        resetTrackpadPinch();
         MotionEvent cancelEvent = MotionEvent.obtain(event);
         cancelEvent.setAction(MotionEvent.ACTION_CANCEL);
         view.dispatchTouchEvent(cancelEvent);
@@ -3890,6 +3952,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         return isPanZoomMode;
     }
     public void toggleZoomMode() {
+        resetTrackpadPinch();
         this.isPanZoomMode = !this.isPanZoomMode;
         if (this.isPanZoomMode) {
             Toast.makeText(this, getString(R.string.pan_zoom_mode_enabled), Toast.LENGTH_SHORT).show();
@@ -4049,6 +4112,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void applyMouseMode(int mode) {
+        resetTrackpadPinch();
         switch (mode) {
             case 0: // Multi-touch
             prefConfig.enableMultiTouchScreen = true;

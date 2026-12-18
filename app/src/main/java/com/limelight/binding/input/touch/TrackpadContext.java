@@ -147,6 +147,10 @@ public class TrackpadContext implements TouchContext {
         return actionIndex;
     }
 
+    public boolean isDragging() {
+        return confirmedDrag;
+    }
+
     private boolean isWithinTapBounds(int touchX, int touchY) {
         int xDelta = Math.abs(touchX - originalTouchX);
         int yDelta = Math.abs(touchY - originalTouchY);
