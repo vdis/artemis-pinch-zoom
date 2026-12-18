@@ -501,17 +501,17 @@
     <string name="title_debug_info">Debug Info</string>
     <string name="summary_debug_info">Test gamepad vibration and other stuff.</string>
     <string name="title_touchpad_sensitivity_x">Touchpad Sensitivity X Axis</string>
-    <string name="summary_touchpad_sensitivity_x">For mouse touchpad mode and virtual special button touchpad control;\nBoth share a sensitivity value, but the sensitivity performance may be different.\nDoes anyone use both together?</string>
+    <string name="summary_touchpad_sensitivity_x">For gaming trackpad mode and virtual TP controls. For natural trackpad mode, use Trackpad X axis Sensitivity in Input Settings.</string>
     <string name="title_touchpad_sensitivity_y">Touchpad Sensitivity Y Axis</string>
-    <string name="summary_touchpad_sensitivity_y">For mouse touchpad mode and virtual special button touchpad control;\nBoth share a sensitivity value, but the sensitivity performance may be different.\nDoes anyone use both together?</string>
+    <string name="summary_touchpad_sensitivity_y">For gaming trackpad mode and virtual TP controls. For natural trackpad mode, use Trackpad Y axis Sensitivity in Input Settings.</string>
     <string name="title_device_rumble">Force vibration on device</string>
     <string name="summary_device_rumble">If you are not satisfied with the vibration of the connected gamepad, you can enable this option.\nInvalid for forced use of Artemis\'s built-in USB driver</string>
     <string name="title_clear_default_special_button">Disable default Special Keys</string>
     <string name="summary_clear_default_special_button">If you feel the built-in commands in the Back Menu are useless, you can disable them and use your imported ones.</string>
     <string name="title_trackpad_sensitivity_x">Trackpad Sensitivity X</string>
-    <string name="summary_trackpad_sensitivity_x">X axis Sensitivity of the trackpad, negative to invert direction</string>
+    <string name="summary_trackpad_sensitivity_x" formatted="false">For natural touchscreen trackpad mode and physical touchpads. 100% keeps normal speed, 0% disables this axis, negative values reverse direction. Reconnect the stream to apply.</string>
     <string name="title_trackpad_sensitivity_y">Trackpad Sensitivity Y</string>
-    <string name="summary_trackpad_sensitivity_y">Y axis Sensitivity of the trackpad, negative to invert direction</string>
+    <string name="summary_trackpad_sensitivity_y" formatted="false">For natural touchscreen trackpad mode and physical touchpads. 100% keeps normal speed, 0% disables this axis, negative values reverse direction. Reconnect the stream to apply.</string>
     <string name="title_trackpad_drag_drop_vibration">Enable Vibration for Drag-and-Drop on Trackpad</string>
     <string name="summary_trackpad_drag_drop_vibration">Enables vibration feedback for drag-and-drop actions on Samsung trackpad devices.</string>
     <string name="title_trackpad_drag_drop_threshold">Hold Duration for Drag-and-Drop Activation on Trackpad</string>

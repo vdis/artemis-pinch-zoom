@@ -4,9 +4,9 @@ This branch is based on Artemis Android v20.2.6. In **Trackpad (natural / double
 
 The original trackpad code continues to handle mouse movement, taps, double-tap dragging and horizontal/vertical scrolling. Native multi-touch, gaming trackpad mode and physical touchpad input are outside this change.
 
-## Touchscreen sensitivity (test build 2)
+## Touchscreen sensitivity (test build 3)
 
-Natural touchscreen trackpad mode now reads the existing **触控板灵敏度X轴 / 触控板灵敏度Y轴** settings, shared with the gaming trackpad mode and virtual TP control. Previously, natural mode ignored them and always used 100%. Change these settings in Diana, then reconnect the stream. X and Y scale independently; the default 100% preserves the original speed. The separate **触摸板 X 轴灵敏度 / 触摸板 Y 轴灵敏度** controls continue to apply to physical touchpad input. Pinch recognition and zoom speed do not depend on either sensitivity setting.
+Natural touchscreen trackpad mode reads **触摸板 X 轴灵敏度 / 触摸板 Y 轴灵敏度** in Input Settings, the signed sliders ranging from -200% to 200%. The defaults of 100% preserve original speed; 0% disables an axis, and negative values reverse it. Reconnect the stream after changing settings. These sliders also apply to physical touchpads, while axis swapping remains specific to physical input. The separate legacy **触控板灵敏度X轴 / Y轴** sliders apply to gaming mode and virtual TP controls. Test build 2 connected natural mode to those legacy controls; build 3 corrects that mapping. The settings descriptions now distinguish these groups. Pinch recognition and zoom speed do not depend on sensitivity.
 
 ## Gesture handling
 
@@ -29,7 +29,7 @@ The debug APK uses application ID `com.limelight.noirdebug` and the application 
 
 ## Build validation
 
-All 19 targeted tests passed (13 gesture tests, 3 Ctrl/wheel tests and 3 sensitivity integration tests), and `assembleNonRoot_gameDebug` completed. The APK's v1/v2 signatures were verified and its four native ABIs are arm64-v8a, armeabi-v7a, x86 and x86_64. Real-device streaming behavior remains unverified.
+All 22 targeted tests passed (13 gesture tests, 3 Ctrl/wheel tests and 6 sensitivity integration tests), and `assembleNonRoot_gameDebug` completed. The sensitivity tests read real saved preference keys through PreferenceConfiguration before selecting natural mode and checking mouse/scroll output, including negative and zero values. The APK's v1/v2 signatures were verified and its four native ABIs are arm64-v8a, armeabi-v7a, x86 and x86_64. Real-device streaming behavior remains unverified.
 
 ## Device validation checklist
 

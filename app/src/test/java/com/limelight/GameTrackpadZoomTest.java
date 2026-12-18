@@ -1,6 +1,9 @@
 package com.limelight;
 
 import android.view.KeyEvent;
+import android.content.Context;
+import android.content.SharedPreferences;
+import androidx.test.core.app.ApplicationProvider;
 
 import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.binding.input.touch.TouchContext;
@@ -24,7 +27,7 @@ import static org.junit.Assert.fail;
 import static org.mockito.Mockito.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 33, manifest = Config.NONE)
+@Config(sdk = 33, manifest = Config.NONE, shadows = com.limelight.shadows.ShadowMoonBridge.class)
 public class GameTrackpadZoomTest {
     private static final short CTRL = (short) 0x80A2;
     private Game game;
@@ -84,13 +87,17 @@ public class GameTrackpadZoomTest {
     }
 
     private TouchContext naturalTrackpad(int xPercent, int yPercent) throws Exception {
-        PreferenceConfiguration preferences = new PreferenceConfiguration();
-        preferences.touchPadSensitivity = xPercent;
-        preferences.touchPadYSensitity = yPercent;
-        // Deliberately different: physical-pad settings must not override screen input.
-        preferences.trackpadSensitivityX = 10;
-        preferences.trackpadSensitivityY = 200;
-        preferences.trackpadSwapAxis = true;
+        Context context = ApplicationProvider.getApplicationContext();
+        SharedPreferences stored = context.getSharedPreferences("natural-trackpad-test", Context.MODE_PRIVATE);
+        stored.edit().clear()
+                .putInt("seekbar_trackpad_sensitivity_x", xPercent)
+                .putInt("seekbar_trackpad_sensitivity_y", yPercent)
+                // The similarly named legacy sliders must not override natural mode.
+                .putInt("seekbar_touchpad_sensitivity_opacity", 10)
+                .putInt("seekbar_touchpad_sensitivity_y_opacity", 200)
+                .putBoolean("checkbox_trackpad_swap_axis", true)
+                .commit();
+        PreferenceConfiguration preferences = PreferenceConfiguration.readPreferences(context, stored);
         setField("prefConfig", preferences);
         Method applyMode = Game.class.getDeclaredMethod("applyMouseMode", int.class);
         applyMode.setAccessible(true);
@@ -137,5 +144,37 @@ public class GameTrackpadZoomTest {
         verify(connection).sendMouseHighResScroll(org.mockito.ArgumentMatchers.shortThat(value -> value > 0 && value < 100));
         verify(connection, never()).sendMouseHighResHScroll(anyShort());
         verify(connection, never()).sendMouseMove(anyShort(), anyShort());
+    }
+
+    @Test
+    public void storedNegativeSensitivityReversesBothMouseAxes() throws Exception {
+        TouchContext primary = naturalTrackpad(-100, -50);
+        primary.touchMoveEvent(8, 0, 10);
+        primary.touchMoveEvent(8, 8, 20);
+        verify(connection).sendMouseMove((short) -8, (short) 0);
+        verify(connection).sendMouseMove((short) 0, (short) -4);
+        verifyNoMoreInteractions(connection);
+    }
+
+    @Test
+    public void storedZeroSensitivityStopsOnlyItsAxis() throws Exception {
+        TouchContext primary = naturalTrackpad(0, 100);
+        primary.touchMoveEvent(8, 0, 10);
+        primary.touchMoveEvent(8, 8, 20);
+        verify(connection).sendMouseMove((short) 0, (short) 8);
+        verifyNoMoreInteractions(connection);
+    }
+
+    @Test
+    public void storedNegativeSensitivityReversesScrollDirection() throws Exception {
+        naturalTrackpad(100, -100);
+        Field contexts = Game.class.getDeclaredField("touchContextMap");
+        contexts.setAccessible(true);
+        TouchContext secondary = ((TouchContext[]) contexts.get(game))[1];
+        secondary.setPointerCount(2);
+        secondary.touchDownEvent(0, 0, 0, true);
+        secondary.touchMoveEvent(0, 32, 10);
+        verify(connection).sendMouseHighResScroll(org.mockito.ArgumentMatchers.shortThat(value -> value < 0));
+        verify(connection, never()).sendMouseHighResHScroll(anyShort());
     }
 }

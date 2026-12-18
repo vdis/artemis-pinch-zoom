@@ -452,9 +452,9 @@
     <string name="title_debug_info">调试信息</string>
     <string name="summary_debug_info">测试手柄震动及其他内容。</string>
     <string name="title_touchpad_sensitivity_x">触控板灵敏度X轴</string>
-    <string name="summary_touchpad_sensitivity_x">适用于鼠标触控板模式及虚拟特殊按键触控板控件；\n两者共用一个灵敏度数值，但是灵敏度表现可能不一样。\n有人两个一起用吗？</string>
+    <string name="summary_touchpad_sensitivity_x">用于游戏触控板模式和虚拟 TP 控件。自然触控板模式请调整输入设置中的“触摸板 X 轴灵敏度”。</string>
     <string name="title_touchpad_sensitivity_y">触控板灵敏度Y轴</string>
-    <string name="summary_touchpad_sensitivity_y">适用于鼠标触控板模式及虚拟特殊按键触控板控件；\n两者共用一个灵敏度数值，但是灵敏度表现可能不一样。\n有人两个一起用吗？</string>
+    <string name="summary_touchpad_sensitivity_y">用于游戏触控板模式和虚拟 TP 控件。自然触控板模式请调整输入设置中的“触摸板 Y 轴灵敏度”。</string>
     <string name="title_device_rumble">强制使用设备本身的震动马达</string>
     <string name="summary_device_rumble">你如果对连接的手柄本身震动效果不满意，可以开启此选项。\n对强制使用 Artemis 自带USB驱动无效。</string>
     <string name="title_clear_default_special_button">禁用默认的特殊按键指令</string>
@@ -477,9 +477,9 @@
     <string name="title_reset_keyboard_layout">重置屏幕虚拟按键布局</string>
     <string name="summary_reset_keyboard_layout">初始化特殊按键布局（重置默认选择的那套布局方案）</string>
     <string name="title_trackpad_sensitivity_x">触摸板 X 轴灵敏度</string>
-    <string name="summary_trackpad_sensitivity_x">触摸板 X 轴灵敏度，负值则反向移动</string>
+    <string name="summary_trackpad_sensitivity_x" formatted="false">用于屏幕自然触控板和外接触摸板。100% 为原速，0% 停用此轴，负值反向；重新开始串流后生效。</string>
     <string name="title_trackpad_sensitivity_y">触摸板 Y 轴灵敏度</string>
-    <string name="summary_trackpad_sensitivity_y">触摸板 Y 轴灵敏度，负值则反向移动</string>
+    <string name="summary_trackpad_sensitivity_y" formatted="false">用于屏幕自然触控板和外接触摸板。100% 为原速，0% 停用此轴，负值反向；重新开始串流后生效。</string>
     <string name="title_trackpad_drag_drop_vibration">触摸板拖拽时震动设备</string>
     <string name="summary_trackpad_drag_drop_vibration">在三星设备上启用触摸板拖拽震动反馈。</string>
     <string name="title_trackpad_drag_drop_threshold">触摸板按压拖拽动作触发时间阈值</string>
