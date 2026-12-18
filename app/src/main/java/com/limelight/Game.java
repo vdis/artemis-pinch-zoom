@@ -4145,7 +4145,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             } else if (mode == 3) {
                 touchContextMap[i] = new RelativeTouchContext(conn, i, REFERENCE_HORIZ_RES, REFERENCE_VERT_RES, streamView, prefConfig);
             } else {
-                touchContextMap[i] = new TrackpadContext(conn, i);
+                // Share the touchscreen/virtual-pad sensitivity settings used by gaming mode.
+                // Physical trackpad sensitivity and axis swapping belong to trackpadContextMap.
+                touchContextMap[i] = new TrackpadContext(conn, i, false,
+                        prefConfig.touchPadSensitivity, prefConfig.touchPadYSensitity);
             }
         }
 

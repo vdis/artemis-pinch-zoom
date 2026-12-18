@@ -3,8 +3,10 @@ package com.limelight;
 import android.view.KeyEvent;
 
 import com.limelight.binding.input.KeyboardTranslator;
+import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.nvstream.NvConnection;
 import com.limelight.nvstream.input.KeyboardPacket;
+import com.limelight.preferences.PreferenceConfiguration;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -79,5 +81,61 @@ public class GameTrackpadZoomTest {
             assertSame(failure, exception.getCause());
         }
         verify(connection).sendKeyboardInput(CTRL, KeyboardPacket.KEY_UP, (byte) 0, (byte) 0);
+    }
+
+    private TouchContext naturalTrackpad(int xPercent, int yPercent) throws Exception {
+        PreferenceConfiguration preferences = new PreferenceConfiguration();
+        preferences.touchPadSensitivity = xPercent;
+        preferences.touchPadYSensitity = yPercent;
+        // Deliberately different: physical-pad settings must not override screen input.
+        preferences.trackpadSensitivityX = 10;
+        preferences.trackpadSensitivityY = 200;
+        preferences.trackpadSwapAxis = true;
+        setField("prefConfig", preferences);
+        Method applyMode = Game.class.getDeclaredMethod("applyMouseMode", int.class);
+        applyMode.setAccessible(true);
+        applyMode.invoke(game, 2);
+        Field contexts = Game.class.getDeclaredField("touchContextMap");
+        contexts.setAccessible(true);
+        TouchContext primary = ((TouchContext[]) contexts.get(game))[0];
+        primary.setPointerCount(1);
+        primary.touchDownEvent(0, 0, 0, true);
+        return primary;
+    }
+
+    @Test
+    public void naturalModeUsesIndependentTouchscreenAxisSensitivity() throws Exception {
+        TouchContext primary = naturalTrackpad(200, 50);
+        primary.touchMoveEvent(8, 0, 10);
+        primary.touchMoveEvent(8, 8, 20);
+        InOrder order = inOrder(connection);
+        order.verify(connection).sendMouseMove((short) 16, (short) 0);
+        order.verify(connection).sendMouseMove((short) 0, (short) 4);
+        verifyNoMoreInteractions(connection);
+    }
+
+    @Test
+    public void naturalModeKeepsDefaultSpeedAndDoesNotUsePhysicalAxisSwap() throws Exception {
+        TouchContext primary = naturalTrackpad(100, 100);
+        primary.touchMoveEvent(8, 0, 10);
+        primary.touchMoveEvent(8, 8, 20);
+        verify(connection).sendMouseMove((short) 8, (short) 0);
+        verify(connection).sendMouseMove((short) 0, (short) 8);
+        verifyNoMoreInteractions(connection);
+    }
+
+    @Test
+    public void naturalModeAlsoAppliesSensitivityToTwoFingerScrolling() throws Exception {
+        naturalTrackpad(200, 50);
+        Field contexts = Game.class.getDeclaredField("touchContextMap");
+        contexts.setAccessible(true);
+        TouchContext secondary = ((TouchContext[]) contexts.get(game))[1];
+        secondary.setPointerCount(2);
+        secondary.touchDownEvent(0, 0, 0, true);
+        secondary.touchMoveEvent(0, 32, 10);
+        // A vertical movement must remain vertical and use Y's 50%, not X's 200%.
+        verify(connection).sendMouseHighResScroll(org.mockito.ArgumentMatchers.shortThat(value -> value > 0 && value < 100));
+        verify(connection, never()).sendMouseHighResHScroll(anyShort());
+        verify(connection, never()).sendMouseMove(anyShort(), anyShort());
     }
 }

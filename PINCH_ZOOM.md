@@ -4,6 +4,10 @@ This branch is based on Artemis Android v20.2.6. In **Trackpad (natural / double
 
 The original trackpad code continues to handle mouse movement, taps, double-tap dragging and horizontal/vertical scrolling. Native multi-touch, gaming trackpad mode and physical touchpad input are outside this change.
 
+## Touchscreen sensitivity (test build 2)
+
+Natural touchscreen trackpad mode now reads the existing **触控板灵敏度X轴 / 触控板灵敏度Y轴** settings, shared with the gaming trackpad mode and virtual TP control. Previously, natural mode ignored them and always used 100%. Change these settings in Diana, then reconnect the stream. X and Y scale independently; the default 100% preserves the original speed. The separate **触摸板 X 轴灵敏度 / 触摸板 Y 轴灵敏度** controls continue to apply to physical touchpad input. Pinch recognition and zoom speed do not depend on either sensitivity setting.
+
 ## Gesture handling
 
 - Two-finger movement is briefly withheld until spacing change can be distinguished from a scroll. If it is a scroll or tap, the original events are replayed in order, including their timestamps and history.
@@ -25,7 +29,7 @@ The debug APK uses application ID `com.limelight.noirdebug` and the application 
 
 ## Build validation
 
-All 16 targeted tests passed (13 gesture tests and 3 Ctrl/wheel tests), and `assembleNonRoot_gameDebug` completed. The APK's v1/v2 signatures were verified and its four native ABIs are arm64-v8a, armeabi-v7a, x86 and x86_64. Real-device streaming behavior remains unverified.
+All 19 targeted tests passed (13 gesture tests, 3 Ctrl/wheel tests and 3 sensitivity integration tests), and `assembleNonRoot_gameDebug` completed. The APK's v1/v2 signatures were verified and its four native ABIs are arm64-v8a, armeabi-v7a, x86 and x86_64. Real-device streaming behavior remains unverified.
 
 ## Device validation checklist
 
