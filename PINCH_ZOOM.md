@@ -21,7 +21,11 @@ Use a full JDK 17 or 21, Android SDK platform 36, build-tools 35.0.0 and NDK 27.
 ./gradlew assembleNonRoot_gameDebug
 ```
 
-The upstream debug flavor uses application ID `com.limelight.noirdebug` and the name **Diana (Game)**. It installs alongside Artemis and requires its own host pairing. This is a test build, not a signed update from the Artemis maintainer.
+The debug APK uses application ID `com.limelight.noirdebug` and the application label **Diana**. It installs alongside Artemis and requires its own host pairing. This is a test build, not a signed update from the Artemis maintainer.
+
+## Build validation
+
+All 16 targeted tests passed (13 gesture tests and 3 Ctrl/wheel tests), and `assembleNonRoot_gameDebug` completed. The APK's v1/v2 signatures were verified and its four native ABIs are arm64-v8a, armeabi-v7a, x86 and x86_64. Real-device streaming behavior remains unverified.
 
 ## Device validation checklist
 
